@@ -3,6 +3,8 @@ const ApiError = require('../../utils/ApiError');
 const { logAudit } = require('../../utils/audit');
 const { makeReferenceNo } = require('../../utils/refNumber');
 const { serializeCase } = require('../../utils/serializeCase');
+const { notify } = require('../../utils/notify');
+const { findTransition, STAFF } = require('./cases.workflow');
 
 async function createCase(user, data, ip) {
   const client = await pool.connect();
@@ -68,4 +70,105 @@ async function getCase(user, id) {
   return serializeCase(c, user);
 }
 
-module.exports = { createCase, getCase };
+async function changeStatus(user, id, toStatus, remarks, ip) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    const found = await client.query(
+      'SELECT * FROM cases WHERE id = $1 AND deleted_at IS NULL FOR UPDATE', [id]);
+    const c = found.rows[0];
+    if (!c) throw new ApiError(404, 'Case not found');
+
+    const isStaff = STAFF.includes(user.role);
+    if (!isStaff && c.reporter_id !== user.id) {
+      throw new ApiError(403, 'You do not have access to this case');
+    }
+
+    if (user.role === 'case_officer') {
+      const v = await client.query('SELECT verification_status FROM users WHERE id = $1', [user.id]);
+      if (v.rows[0].verification_status !== 'verified') {
+        throw new ApiError(403, 'Your account is not verified yet');
+      }
+    }
+
+    if (!findTransition(c.status, toStatus, user.role)) {
+      throw new ApiError(409, `Cannot change status from ${c.status} to ${toStatus}`);
+    }
+    if (toStatus === 'rejected' && !remarks) {
+      throw new ApiError(400, 'Remarks are required when rejecting a case');
+    }
+
+    await client.query('UPDATE cases SET status = $1, updated_at = NOW() WHERE id = $2', [toStatus, id]);
+
+    if (toStatus === 'verified' && user.role === 'case_officer') {
+      await client.query('UPDATE cases SET assigned_officer_id = $1 WHERE id = $2', [user.id, id]);
+    }
+    if (toStatus === 'closed') {
+      await client.query(
+        'UPDATE cases SET closed_at = NOW(), personal_data_hidden = TRUE WHERE id = $1', [id]);
+      await client.query('UPDATE case_contacts SET phone = NULL, email = NULL WHERE case_id = $1', [id]);
+    }
+
+    await client.query(
+      `INSERT INTO case_status_history (case_id, from_status, to_status, changed_by, remarks)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [id, c.status, toStatus, user.id, remarks || null]);
+
+    await logAudit(client, {
+      userId: user.id, action: 'CASE_STATUS_CHANGED', entityType: 'case', entityId: id,
+      oldValue: { status: c.status }, newValue: { status: toStatus, remarks }, ip,
+    });
+
+    if (c.reporter_id !== user.id) {
+      await notify(client, c.reporter_id, `Case ${c.reference_no} is now ${toStatus}`,
+        remarks || null, `/cases/${id}`);
+    }
+
+    await client.query('COMMIT');
+    return { id, from_status: c.status, to_status: toStatus };
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+async function listCases(user, q) {
+  const page = Math.max(parseInt(q.page) || 1, 1);
+  const limit = Math.min(parseInt(q.limit) || 10, 50);
+  const where = ['deleted_at IS NULL'];
+  const params = [];
+
+  if (!STAFF.includes(user.role)) {
+    params.push(user.id);
+    where.push(`reporter_id = $${params.length}`);
+  }
+  if (q.status) {
+    params.push(q.status);
+    where.push(`status = $${params.length}`);
+  }
+  const whereSql = where.join(' AND ');
+
+  const total = await pool.query(`SELECT COUNT(*)::int AS count FROM cases WHERE ${whereSql}`, params);
+  const rows = await pool.query(
+    `SELECT * FROM cases WHERE ${whereSql} ORDER BY created_at DESC
+     LIMIT ${limit} OFFSET ${(page - 1) * limit}`, params);
+
+  return {
+    rows: rows.rows.map((r) => serializeCase(r, user)),
+    meta: { page, limit, total: total.rows[0].count },
+  };
+}
+
+async function getTimeline(user, id) {
+  await getCase(user, id); // reuses the access check
+  const result = await pool.query(
+    `SELECT h.from_status, h.to_status, h.remarks, h.changed_at, u.name AS changed_by
+     FROM case_status_history h LEFT JOIN users u ON u.id = h.changed_by
+     WHERE h.case_id = $1 ORDER BY h.changed_at, h.id`, [id]);
+  return result.rows;
+}
+
+module.exports = { createCase, getCase, changeStatus, listCases, getTimeline };

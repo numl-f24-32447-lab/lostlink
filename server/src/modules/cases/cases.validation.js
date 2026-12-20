@@ -28,4 +28,10 @@ const createCaseSchema = Joi.object({
   contacts: Joi.array().items(contactSchema).default([]),
 });
 
-module.exports = { createCaseSchema };
+const statusSchema = Joi.object({
+  status: Joi.string().valid('pending_verification', 'rejected', 'verified', 'active',
+    'located', 'reunification_pending', 'closed').required(),
+  remarks: Joi.string().max(500).allow('', null),
+});
+
+module.exports = { createCaseSchema, statusSchema };
