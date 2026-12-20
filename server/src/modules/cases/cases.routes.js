@@ -10,6 +10,7 @@ router.get('/', controller.list);
 router.post('/', authorize('family_reporter', 'org_partner'), validate(createCaseSchema), controller.create);
 router.get('/:id', controller.getOne);
 router.get('/:id/timeline', controller.timeline);
+router.get('/:id/duplicates', authorize('case_officer', 'admin'), controller.duplicates);
 router.patch('/:id/status', validate(statusSchema), controller.changeStatus);
 
 module.exports = router;

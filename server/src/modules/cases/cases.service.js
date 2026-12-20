@@ -171,4 +171,20 @@ async function getTimeline(user, id) {
   return result.rows;
 }
 
-module.exports = { createCase, getCase, changeStatus, listCases, getTimeline };
+async function findDuplicates(user, id) {
+  const base = await getCase(user, id); // access check, returns the full record for staff
+  const result = await pool.query(
+    `SELECT id, reference_no, full_name, age, last_seen_city, status,
+            ROUND(similarity(full_name, $2)::numeric, 2) AS name_similarity
+     FROM cases
+     WHERE id <> $1 AND deleted_at IS NULL
+       AND similarity(full_name, $2) > 0.5
+       AND LOWER(last_seen_city) = LOWER($3)
+       AND ($4::int IS NULL OR age IS NULL OR ABS(age - $4::int) <= 2)
+     ORDER BY name_similarity DESC`,
+    [id, base.full_name, base.last_seen_city, base.age]
+  );
+  return result.rows;
+}
+
+module.exports = { createCase, getCase, changeStatus, listCases, getTimeline, findDuplicates };

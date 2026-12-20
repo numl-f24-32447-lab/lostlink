@@ -34,4 +34,10 @@ async function timeline(req, res, next) {
   } catch (err) { next(err); }
 }
 
-module.exports = { create, getOne, list, changeStatus, timeline };
+async function duplicates(req, res, next) {
+  try {
+    sendSuccess(res, await service.findDuplicates(req.user, parseInt(req.params.id)));
+  } catch (err) { next(err); }
+}
+
+module.exports = { create, getOne, list, changeStatus, timeline, duplicates };
