@@ -62,4 +62,7 @@ const listNotes = wrap(async (req, res) => sendSuccess(res, await service.listNo
 const addUpdate = wrap(async (req, res) => sendSuccess(res, await service.addUpdate(req.user, idOf(req), req.body.message, req.ip), 'Update posted', 201));
 const listUpdates = wrap(async (req, res) => sendSuccess(res, await service.listUpdates(req.user, idOf(req))));
 
-module.exports = { create, getOne, list, changeStatus, timeline, duplicates, watch, unwatch, addPhoto, listPhotos, addNote, listNotes, addUpdate, listUpdates };
+const update = wrap(async (req, res) => sendSuccess(res, await service.updateCase(req.user, idOf(req), req.body, req.ip), 'Case updated'));
+const remove = wrap(async (req, res) => sendSuccess(res, await service.archiveCase(req.user, idOf(req), req.ip), 'Case archived'));
+
+module.exports = { create, getOne, list, changeStatus, timeline, duplicates, watch, unwatch, addPhoto, listPhotos, addNote, listNotes, addUpdate, listUpdates, update, remove };

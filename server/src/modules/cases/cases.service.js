@@ -262,4 +262,84 @@ async function listUpdates(user, id) {
   return r.rows;
 }
 
-module.exports = { createCase, getCase, changeStatus, listCases, getTimeline, findDuplicates, watchCase, unwatchCase, addPhoto, listPhotos, addNote, listNotes, addUpdate, listUpdates };
+const EDITABLE = ['full_name', 'gender', 'age', 'height_cm', 'hair_color', 'eye_color', 'marks',
+  'clothing', 'last_seen_at', 'last_seen_city', 'last_seen_area', 'lat', 'lng', 'description',
+  'privacy_level'];
+
+async function updateCase(user, id, data, ip) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const found = await client.query(
+      'SELECT * FROM cases WHERE id = $1 AND deleted_at IS NULL FOR UPDATE', [id]);
+    const c = found.rows[0];
+    if (!c) throw new ApiError(404, 'Case not found');
+
+    const isStaff = STAFF.includes(user.role);
+    if (!isStaff && c.reporter_id !== user.id) throw new ApiError(403, 'You do not have access to this case');
+    if (c.status === 'closed') throw new ApiError(409, 'A closed case cannot be edited');
+    if (!isStaff && !['draft', 'rejected'].includes(c.status)) {
+      throw new ApiError(409, 'You can only edit a case while it is a draft or after it was rejected');
+    }
+
+    const keys = Object.keys(data).filter((k) => EDITABLE.includes(k)); // column names are whitelisted
+    if (!keys.length) throw new ApiError(400, 'No editable fields supplied');
+    const values = keys.map((k) => data[k]);
+    values.push(id);
+    const result = await client.query(
+      `UPDATE cases SET ${keys.map((k, i) => `${k} = $${i + 1}`).join(', ')}, updated_at = NOW()
+       WHERE id = $${values.length} RETURNING *`, values);
+
+    const before = {}; const after = {};
+    keys.forEach((k) => { before[k] = c[k]; after[k] = data[k]; });
+    await logAudit(client, {
+      userId: user.id, action: 'CASE_UPDATED', entityType: 'case', entityId: id,
+      oldValue: before, newValue: after, ip });
+    if (isStaff) {
+      await client.query(
+        `INSERT INTO data_access_logs (user_id, case_id, field_group, access_type)
+         VALUES ($1,$2,'case_details','update')`, [user.id, id]);
+    }
+
+    await client.query('COMMIT');
+    return serializeCase(result.rows[0], user);
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+// Soft delete: the row stays in the database, it just disappears from every query
+async function archiveCase(user, id, ip) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const found = await client.query(
+      'SELECT id, reporter_id, status FROM cases WHERE id = $1 AND deleted_at IS NULL FOR UPDATE', [id]);
+    const c = found.rows[0];
+    if (!c) throw new ApiError(404, 'Case not found');
+
+    const isAdmin = user.role === 'admin';
+    const isOwnerDraft = c.reporter_id === user.id && c.status === 'draft';
+    if (!isAdmin && !isOwnerDraft) {
+      throw new ApiError(403, 'Reporters can only delete their own drafts. Ask an admin to archive other cases');
+    }
+
+    await client.query('UPDATE cases SET deleted_at = NOW() WHERE id = $1', [id]);
+    await logAudit(client, {
+      userId: user.id, action: 'CASE_ARCHIVED', entityType: 'case', entityId: id,
+      oldValue: { status: c.status }, ip });
+
+    await client.query('COMMIT');
+    return { id, archived: true };
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+module.exports = { createCase, getCase, changeStatus, listCases, getTimeline, findDuplicates, watchCase, unwatchCase, addPhoto, listPhotos, addNote, listNotes, addUpdate, listUpdates, updateCase, archiveCase };

@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const pool = require('../config/db');
 const ApiError = require('../utils/ApiError');
 
 function authenticate(req, res, next) {
@@ -33,4 +34,22 @@ function optionalAuth(req, res, next) {
   next();
 }
 
-module.exports = { authenticate, authorize, optionalAuth };
+// Blocks deactivated users, and officers/org partners who are not yet verified.
+// Also refreshes org_id from the database, because the JWT copy can be stale.
+async function requireVerified(req, res, next) {
+  try {
+    const r = await pool.query(
+      'SELECT is_active, verification_status, org_id, deleted_at FROM users WHERE id = $1', [req.user.id]);
+    const u = r.rows[0];
+    if (!u || u.deleted_at || !u.is_active) {
+      return next(new ApiError(403, 'Your account is deactivated'));
+    }
+    if (['case_officer', 'org_partner'].includes(req.user.role) && u.verification_status !== 'verified') {
+      return next(new ApiError(403, 'Your account is awaiting admin verification'));
+    }
+    req.user.org_id = u.org_id;
+    next();
+  } catch (err) { next(err); }
+}
+
+module.exports = { authenticate, authorize, optionalAuth, requireVerified };

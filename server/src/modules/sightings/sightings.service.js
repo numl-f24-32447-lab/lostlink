@@ -261,6 +261,13 @@ async function getSighting(user, id) {
   return { ...s, history: history.rows, info_requests: requests.rows };
 }
 
+async function removeSighting(user, id, ip) {
+  const r = await pool.query(
+    'UPDATE sightings SET deleted_at = NOW() WHERE id = $1 AND deleted_at IS NULL RETURNING id', [id]);
+  if (!r.rows.length) throw new ApiError(404, 'Sighting not found');
+  await logAudit(null, { userId: user.id, action: 'SIGHTING_ARCHIVED', entityType: 'sighting', entityId: id, ip });
+  return { id, archived: true };
+}
 
 
-module.exports = { createSighting, listSightings, changeStatus, requestInfo, respondToInfoRequest, getSighting };
+module.exports = { createSighting, listSightings, changeStatus, requestInfo, respondToInfoRequest, getSighting, removeSighting };

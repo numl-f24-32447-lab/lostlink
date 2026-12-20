@@ -1,7 +1,7 @@
 const router = require('express').Router();
 const PDFDocument = require('pdfkit');
 const pool = require('../../config/db');
-const { authenticate, authorize, optionalAuth } = require('../../middleware/auth');
+const { authenticate, authorize, optionalAuth, requireVerified } = require('../../middleware/auth');
 const { sendSuccess } = require('../../utils/apiResponse');
 const ApiError = require('../../utils/ApiError');
 const { ageRange } = require('../../utils/serializeCase');
@@ -34,6 +34,8 @@ router.get('/public-stats', wrap(async (req, res) => {
      GROUP BY last_seen_city HAVING COUNT(*) >= 1 ORDER BY count DESC LIMIT 10`);
   sendSuccess(res, { by_status: byStatus.rows, by_city: byCity.rows });
 }));
+
+router.use(authenticate, requireVerified);
 
 // ---------- DASHBOARD ----------
 router.get('/dashboard', authenticate, wrap(async (req, res) => {

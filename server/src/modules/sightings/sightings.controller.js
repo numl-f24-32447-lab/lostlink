@@ -43,4 +43,10 @@ async function respond(req, res, next) {
   } catch (err) { next(err); }
 }
 
-module.exports = { create, list, getOne, changeStatus, requestInfo, respond };
+async function remove(req, res, next) {
+  try { sendSuccess(res, await service.removeSighting(req.user, parseInt(req.params.id), req.ip), 'Sighting archived'); }
+  catch (err) { next(err); }
+}
+
+
+module.exports = { create, list, getOne, changeStatus, requestInfo, respond, remove };

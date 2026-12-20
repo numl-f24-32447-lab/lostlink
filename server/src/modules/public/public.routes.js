@@ -7,5 +7,6 @@ router.use(rateLimit({ windowMs: 60 * 1000, limit: 60 }));
 
 router.get('/cases', controller.search);
 router.get('/cases/:ref', controller.getOne);
+router.get('/cases/:ref/qr', controller.qr);
 
 module.exports = router;
