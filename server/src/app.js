@@ -3,6 +3,8 @@ const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
 const pool = require('./config/db');
+const { notFound, errorHandler } = require('./middleware/errorHandler');
+const authRoutes = require('./modules/auth/auth.routes');
 require('dotenv').config();
 
 const app = express();
@@ -26,4 +28,7 @@ app.get('/api/health', async (req, res) => {
   }
 });
 
+app.use('/api/auth', authRoutes);
+app.use(notFound);
+app.use(errorHandler);
 module.exports = app;
