@@ -12,6 +12,7 @@ const sightingRoutes = require('./modules/sightings/sightings.routes');
 const path = require('path');
 const notificationRoutes = require('./modules/notifications/notifications.routes');
 const auditRoutes = require('./modules/audit/audit.routes');
+const reportRoutes = require('./modules/reports/reports.routes');
 
 require('dotenv').config();
 
@@ -44,6 +45,7 @@ app.use('/api/sightings', sightingRoutes);
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/audit', auditRoutes);
+app.use('/api/reports', reportRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
