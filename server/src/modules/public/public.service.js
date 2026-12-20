@@ -21,6 +21,18 @@ function toDate(value, field) {
   return value;
 }
 
+async function attachPhotos(rows) {
+  if (!rows.length) return rows;
+  const refs = rows.map((r) => r.reference_no);
+  const p = await pool.query(
+    `SELECT c.reference_no, ph.url FROM case_photos ph JOIN cases c ON c.id = ph.case_id
+     WHERE ph.is_primary = TRUE AND c.reference_no = ANY($1)`, [refs]);
+  const map = Object.fromEntries(p.rows.map((r) => [r.reference_no, r.url]));
+  return rows.map((r) => ({ ...r, photo_url: map[r.reference_no] || null }));
+}
+
+
+
 async function searchPublic(q) {
   const page = Math.max(parseInt(q.page) || 1, 1);
   const limit = Math.min(parseInt(q.limit) || 10, 50);
@@ -64,8 +76,8 @@ async function searchPublic(q) {
     `SELECT * FROM cases WHERE ${whereSql} ORDER BY ${orderBy}
      LIMIT ${limit} OFFSET ${(page - 1) * limit}`, params);
 
-  return {
-    rows: rows.rows.map((r) => serializeCase(r, null)),
+    return {
+    rows: await attachPhotos(rows.rows.map((r) => serializeCase(r, null))),
     meta: { page, limit, total: total.rows[0].count },
   };
 }
@@ -78,7 +90,8 @@ async function getPublicCase(ref) {
     [ref]
   );
   if (!result.rows.length) throw new ApiError(404, 'Case not found');
-  return serializeCase(result.rows[0], null);
+  const [withPhoto] = await attachPhotos([serializeCase(result.rows[0], null)]);
+  return withPhoto;
 }
 
 module.exports = { searchPublic, getPublicCase };
