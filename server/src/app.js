@@ -14,6 +14,9 @@ const notificationRoutes = require('./modules/notifications/notifications.routes
 const auditRoutes = require('./modules/audit/audit.routes');
 const reportRoutes = require('./modules/reports/reports.routes');
 const organizationRoutes = require('./modules/organizations/organizations.routes');
+const taskRoutes = require('./modules/tasks/tasks.routes');
+const referralRoutes = require('./modules/referrals/referrals.routes');
+const flagRoutes = require('./modules/flags/flags.routes');
 
 require('dotenv').config();
 
@@ -48,6 +51,9 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/audit', auditRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/organizations', organizationRoutes);
+app.use('/api/tasks', taskRoutes);
+app.use('/api/referrals', referralRoutes);
+app.use('/api/flags', flagRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
