@@ -12,6 +12,7 @@ function errorHandler(err, req, res, next) {
   if (err.code === '23505') { status = 409; message = 'A record with this value already exists'; }
   if (err.code === '23503') { status = 400; message = 'Related record does not exist'; }
   if (err.code === '23514') { status = 400; message = 'A value is outside the allowed range'; }
+  if (err.code === 'LIMIT_FILE_SIZE') { status = 400; message = 'Image must be smaller than 5 MB'; }
 
   if (status === 500) console.error(err);
 

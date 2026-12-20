@@ -50,4 +50,16 @@ async function unwatch(req, res, next) {
   catch (err) { next(err); }
 }
 
-module.exports = { create, getOne, list, changeStatus, timeline, duplicates, watch, unwatch };
+const wrap = (fn) => async (req, res, next) => {
+  try { await fn(req, res); } catch (err) { next(err); }
+};
+const idOf = (req) => parseInt(req.params.id);
+
+const addPhoto = wrap(async (req, res) => sendSuccess(res, await service.addPhoto(req.user, idOf(req), req.file), 'Photo uploaded', 201));
+const listPhotos = wrap(async (req, res) => sendSuccess(res, await service.listPhotos(req.user, idOf(req))));
+const addNote = wrap(async (req, res) => sendSuccess(res, await service.addNote(req.user, idOf(req), req.body.note, req.ip), 'Note added', 201));
+const listNotes = wrap(async (req, res) => sendSuccess(res, await service.listNotes(req.user, idOf(req))));
+const addUpdate = wrap(async (req, res) => sendSuccess(res, await service.addUpdate(req.user, idOf(req), req.body.message, req.ip), 'Update posted', 201));
+const listUpdates = wrap(async (req, res) => sendSuccess(res, await service.listUpdates(req.user, idOf(req))));
+
+module.exports = { create, getOne, list, changeStatus, timeline, duplicates, watch, unwatch, addPhoto, listPhotos, addNote, listNotes, addUpdate, listUpdates };

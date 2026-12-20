@@ -9,12 +9,15 @@ const userRoutes = require('./modules/users/users.routes');
 const caseRoutes = require('./modules/cases/cases.routes');
 const publicRoutes = require('./modules/public/public.routes');
 const sightingRoutes = require('./modules/sightings/sightings.routes');
+const path = require('path');
+const notificationRoutes = require('./modules/notifications/notifications.routes');
+const auditRoutes = require('./modules/audit/audit.routes');
 
 require('dotenv').config();
 
 const app = express();
 
-app.use(helmet());
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use(express.json());
 app.use(morgan('dev'));
@@ -38,6 +41,10 @@ app.use('/api/users', userRoutes);
 app.use('/api/cases', caseRoutes);
 app.use('/api/public', publicRoutes);
 app.use('/api/sightings', sightingRoutes);
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+app.use('/api/notifications', notificationRoutes);
+app.use('/api/audit', auditRoutes);
+
 app.use(notFound);
 app.use(errorHandler);
 module.exports = app;

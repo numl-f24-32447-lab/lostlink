@@ -201,4 +201,65 @@ async function unwatchCase(user, id) {
   return { case_id: id, watching: false };
 }
 
-module.exports = { createCase, getCase, changeStatus, listCases, getTimeline, findDuplicates, watchCase, unwatchCase };
+async function assertAccess(user, id) {
+  const r = await pool.query('SELECT id, reporter_id, status FROM cases WHERE id = $1 AND deleted_at IS NULL', [id]);
+  const c = r.rows[0];
+  if (!c) throw new ApiError(404, 'Case not found');
+  if (!STAFF.includes(user.role) && c.reporter_id !== user.id) {
+    throw new ApiError(403, 'You do not have access to this case');
+  }
+  return c;
+}
+
+async function addPhoto(user, id, file) {
+  if (!file) throw new ApiError(400, 'Please attach an image in the "photo" field');
+  await assertAccess(user, id);
+  const existing = await pool.query('SELECT COUNT(*)::int AS n FROM case_photos WHERE case_id = $1', [id]);
+  const r = await pool.query(
+    `INSERT INTO case_photos (case_id, url, is_primary, uploaded_by) VALUES ($1,$2,$3,$4) RETURNING *`,
+    [id, '/uploads/' + file.filename, existing.rows[0].n === 0, user.id]);
+  return r.rows[0];
+}
+
+async function listPhotos(user, id) {
+  await assertAccess(user, id);
+  const r = await pool.query('SELECT * FROM case_photos WHERE case_id = $1 ORDER BY is_primary DESC, id', [id]);
+  return r.rows;
+}
+
+async function addNote(user, id, note, ip) {
+  await assertAccess(user, id);
+  const r = await pool.query(
+    'INSERT INTO case_notes (case_id, author_id, note) VALUES ($1,$2,$3) RETURNING *', [id, user.id, note]);
+  await logAudit(null, { userId: user.id, action: 'CASE_NOTE_ADDED', entityType: 'case', entityId: id, ip });
+  return r.rows[0];
+}
+
+async function listNotes(user, id) {
+  await assertAccess(user, id);
+  // Internal notes are restricted data, so every read is logged
+  await pool.query(
+    `INSERT INTO data_access_logs (user_id, case_id, field_group, access_type) VALUES ($1,$2,'internal_notes','view')`,
+    [user.id, id]);
+  const r = await pool.query(
+    `SELECT n.*, u.name AS author FROM case_notes n JOIN users u ON u.id = n.author_id
+     WHERE n.case_id = $1 ORDER BY n.created_at DESC`, [id]);
+  return r.rows;
+}
+
+async function addUpdate(user, id, message, ip) {
+  await assertAccess(user, id);
+  const r = await pool.query(
+    'INSERT INTO case_updates (case_id, author_id, message) VALUES ($1,$2,$3) RETURNING *', [id, user.id, message]);
+  await logAudit(null, { userId: user.id, action: 'CASE_UPDATE_POSTED', entityType: 'case', entityId: id, ip });
+  return r.rows[0];
+}
+
+async function listUpdates(user, id) {
+  await assertAccess(user, id);
+  const r = await pool.query(
+    'SELECT id, message, created_at FROM case_updates WHERE case_id = $1 ORDER BY created_at DESC', [id]);
+  return r.rows;
+}
+
+module.exports = { createCase, getCase, changeStatus, listCases, getTimeline, findDuplicates, watchCase, unwatchCase, addPhoto, listPhotos, addNote, listNotes, addUpdate, listUpdates };

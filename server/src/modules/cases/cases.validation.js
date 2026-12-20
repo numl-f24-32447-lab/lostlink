@@ -34,4 +34,7 @@ const statusSchema = Joi.object({
   remarks: Joi.string().max(500).allow('', null),
 });
 
-module.exports = { createCaseSchema, statusSchema };
+const noteSchema = Joi.object({ note: Joi.string().min(2).max(2000).required() });
+const updateSchema = Joi.object({ message: Joi.string().min(2).max(1000).required() });
+
+module.exports = { createCaseSchema, statusSchema, noteSchema, updateSchema };
