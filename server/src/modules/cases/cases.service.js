@@ -149,11 +149,30 @@ async function listCases(user, q) {
     params.push(q.status);
     where.push(`status = $${params.length}`);
   }
+
+    if (q.search) {
+    params.push(q.search);
+    where.push(`(full_name ILIKE '%' || $${params.length} || '%' OR reference_no ILIKE '%' || $${params.length} || '%')`);
+  }
+  if (q.city) { params.push(q.city); where.push(`LOWER(last_seen_city) = LOWER($${params.length})`); }
+  if (q.age_min && !Number.isNaN(parseInt(q.age_min))) { params.push(parseInt(q.age_min)); where.push(`age >= $${params.length}`); }
+  if (q.age_max && !Number.isNaN(parseInt(q.age_max))) { params.push(parseInt(q.age_max)); where.push(`age <= $${params.length}`); }
+  if (q.from && !Number.isNaN(Date.parse(q.from))) { params.push(q.from); where.push(`last_seen_at >= $${params.length}`); }
+  if (q.to && !Number.isNaN(Date.parse(q.to))) { params.push(q.to); where.push(`last_seen_at <= $${params.length}`); }
   const whereSql = where.join(' AND ');
 
   const total = await pool.query(`SELECT COUNT(*)::int AS count FROM cases WHERE ${whereSql}`, params);
+  
+    const SORTS = {
+    newest: 'created_at DESC',
+    oldest: 'created_at ASC',
+    name: 'full_name ASC',
+    age: 'age ASC NULLS LAST',
+  };
+  const orderBy = SORTS[q.sort] || SORTS.newest;
+
   const rows = await pool.query(
-    `SELECT * FROM cases WHERE ${whereSql} ORDER BY created_at DESC
+    `SELECT * FROM cases WHERE ${whereSql} ORDER BY ${orderBy}
      LIMIT ${limit} OFFSET ${(page - 1) * limit}`, params);
 
   return {

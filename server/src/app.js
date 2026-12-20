@@ -17,6 +17,7 @@ const organizationRoutes = require('./modules/organizations/organizations.routes
 const taskRoutes = require('./modules/tasks/tasks.routes');
 const referralRoutes = require('./modules/referrals/referrals.routes');
 const flagRoutes = require('./modules/flags/flags.routes');
+const resolutionRoutes = require('./modules/resolution/resolution.routes');
 
 require('dotenv').config();
 
@@ -54,6 +55,7 @@ app.use('/api/organizations', organizationRoutes);
 app.use('/api/tasks', taskRoutes);
 app.use('/api/referrals', referralRoutes);
 app.use('/api/flags', flagRoutes);
+app.use('/api', resolutionRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

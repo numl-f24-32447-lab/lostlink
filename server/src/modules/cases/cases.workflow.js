@@ -10,15 +10,9 @@ const TRANSITIONS = {
     { to: 'rejected', roles: STAFF },
   ],
   verified: [{ to: 'active', roles: STAFF }],
-  active: [{ to: 'located', roles: STAFF }],
-  located: [
-    { to: 'reunification_pending', roles: STAFF },
-    { to: 'active', roles: STAFF },
-  ],
-  reunification_pending: [
-    { to: 'closed', roles: STAFF },
-    { to: 'located', roles: STAFF },
-  ],
+  active: [],
+  located: [{ to: 'active', roles: STAFF }],
+  reunification_pending: [{ to: 'located', roles: STAFF }],
   closed: [],
 };
 
