@@ -40,4 +40,14 @@ async function duplicates(req, res, next) {
   } catch (err) { next(err); }
 }
 
-module.exports = { create, getOne, list, changeStatus, timeline, duplicates };
+async function watch(req, res, next) {
+  try { sendSuccess(res, await service.watchCase(req.user, parseInt(req.params.id))); }
+  catch (err) { next(err); }
+}
+
+async function unwatch(req, res, next) {
+  try { sendSuccess(res, await service.unwatchCase(req.user, parseInt(req.params.id))); }
+  catch (err) { next(err); }
+}
+
+module.exports = { create, getOne, list, changeStatus, timeline, duplicates, watch, unwatch };

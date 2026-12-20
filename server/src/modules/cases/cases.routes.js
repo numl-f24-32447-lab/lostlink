@@ -11,6 +11,8 @@ router.post('/', authorize('family_reporter', 'org_partner'), validate(createCas
 router.get('/:id', controller.getOne);
 router.get('/:id/timeline', controller.timeline);
 router.get('/:id/duplicates', authorize('case_officer', 'admin'), controller.duplicates);
+router.post('/:id/watch', controller.watch);
+router.delete('/:id/watch', controller.unwatch);
 router.patch('/:id/status', validate(statusSchema), controller.changeStatus);
 
 module.exports = router;

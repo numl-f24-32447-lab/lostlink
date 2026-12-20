@@ -8,6 +8,7 @@ const authRoutes = require('./modules/auth/auth.routes');
 const userRoutes = require('./modules/users/users.routes');
 const caseRoutes = require('./modules/cases/cases.routes');
 const publicRoutes = require('./modules/public/public.routes');
+const sightingRoutes = require('./modules/sightings/sightings.routes');
 
 require('dotenv').config();
 
@@ -36,6 +37,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/cases', caseRoutes);
 app.use('/api/public', publicRoutes);
+app.use('/api/sightings', sightingRoutes);
 app.use(notFound);
 app.use(errorHandler);
 module.exports = app;

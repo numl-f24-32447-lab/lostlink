@@ -23,4 +23,14 @@ function authorize(...roles) {
   };
 }
 
-module.exports = { authenticate, authorize };
+// Lets anonymous requests through, but still reads the token if one is sent
+function optionalAuth(req, res, next) {
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+  if (token) {
+    try { req.user = jwt.verify(token, process.env.JWT_SECRET); } catch (err) { /* ignore */ }
+  }
+  next();
+}
+
+module.exports = { authenticate, authorize, optionalAuth };

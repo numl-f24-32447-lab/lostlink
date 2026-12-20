@@ -187,4 +187,18 @@ async function findDuplicates(user, id) {
   return result.rows;
 }
 
-module.exports = { createCase, getCase, changeStatus, listCases, getTimeline, findDuplicates };
+async function watchCase(user, id) {
+  const c = await pool.query(
+    `SELECT id FROM cases WHERE id = $1 AND deleted_at IS NULL AND status IN ('active','located')`, [id]);
+  if (!c.rows.length) throw new ApiError(404, 'Case not found');
+  await pool.query(
+    'INSERT INTO case_watchers (user_id, case_id) VALUES ($1,$2) ON CONFLICT DO NOTHING', [user.id, id]);
+  return { case_id: id, watching: true };
+}
+
+async function unwatchCase(user, id) {
+  await pool.query('DELETE FROM case_watchers WHERE user_id = $1 AND case_id = $2', [user.id, id]);
+  return { case_id: id, watching: false };
+}
+
+module.exports = { createCase, getCase, changeStatus, listCases, getTimeline, findDuplicates, watchCase, unwatchCase };
