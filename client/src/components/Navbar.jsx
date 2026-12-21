@@ -24,6 +24,11 @@ export default function Navbar() {
         <Link to="/">Search</Link>
         {user && <Link to="/dashboard">Dashboard</Link>}
         {user && ['family_reporter', 'case_officer', 'admin'].includes(user.role) && <Link to="/cases">Cases</Link>}
+        {user && ['case_officer', 'admin', 'volunteer'].includes(user.role) && <Link to="/sightings">Sightings</Link>}
+        {user && ['volunteer', 'org_partner'].includes(user.role) && <Link to="/tasks">Tasks</Link>}
+        {user && user.role === 'org_partner' && <Link to="/organization">Organization</Link>}
+        {user && ['case_officer', 'admin'].includes(user.role) && <Link to="/flags">Flags</Link>}
+        {user && user.role === 'admin' && <Link to="/admin">Admin</Link>}
         {user && <Link to="/notifications">Notifications{unread > 0 && <span className="badge">{unread}</span>}</Link>}
         {!user && <Link to="/login">Login</Link>}
         {!user && <Link to="/register">Register</Link>}

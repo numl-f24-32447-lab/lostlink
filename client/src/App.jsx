@@ -10,6 +10,12 @@ import Notifications from './pages/Notifications';
 import MyCases from './pages/MyCases';
 import NewCase from './pages/NewCase';
 import CaseDetail from './pages/CaseDetail';
+import Sightings from './pages/Sightings';
+import SightingDetail from './pages/SightingDetail';
+import Admin from './pages/Admin';
+import Tasks from './pages/Tasks';
+import OrgPage from './pages/OrgPage';
+import Flags from './pages/Flags';
 
 export default function App() {
   return (
@@ -25,8 +31,14 @@ export default function App() {
         <Route path="/cases" element={<ProtectedRoute><MyCases /></ProtectedRoute>} />
         <Route path="/cases/new" element={<ProtectedRoute roles={['family_reporter']}><NewCase /></ProtectedRoute>} />
         <Route path="/cases/:id" element={<ProtectedRoute><CaseDetail /></ProtectedRoute>} />
+        <Route path="/sightings" element={<ProtectedRoute roles={['case_officer', 'admin', 'volunteer']}><Sightings /></ProtectedRoute>} />
+        <Route path="/sightings/:id" element={<ProtectedRoute><SightingDetail /></ProtectedRoute>} />
+        <Route path="/admin" element={<ProtectedRoute roles={['admin']}><Admin /></ProtectedRoute>} />
+        <Route path="/tasks" element={<ProtectedRoute roles={['volunteer', 'org_partner']}><Tasks /></ProtectedRoute>} />
+        <Route path="/organization" element={<ProtectedRoute roles={['org_partner']}><OrgPage /></ProtectedRoute>} />
+        <Route path="/flags" element={<ProtectedRoute roles={['case_officer', 'admin']}><Flags /></ProtectedRoute>} />
         <Route path="*" element={<p className="container">Page not found</p>} />
-      </Routes>
+        </Routes>
     </>
   );
 }
