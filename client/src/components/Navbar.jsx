@@ -23,6 +23,7 @@ export default function Navbar() {
       <div className="nav-links">
         <Link to="/">Search</Link>
         {user && <Link to="/dashboard">Dashboard</Link>}
+        {user && ['family_reporter', 'case_officer', 'admin'].includes(user.role) && <Link to="/cases">Cases</Link>}
         {user && <Link to="/notifications">Notifications{unread > 0 && <span className="badge">{unread}</span>}</Link>}
         {!user && <Link to="/login">Login</Link>}
         {!user && <Link to="/register">Register</Link>}
