@@ -22,8 +22,14 @@ const resolutionRoutes = require('./modules/resolution/resolution.routes');
 require('dotenv').config();
 
 const app = express();
+app.set('trust proxy', 1); // behind Railway's proxy: rate limits and audit logs need the real client IP
 
-app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
+  contentSecurityPolicy: { directives: { imgSrc: ["'self'", 'data:', 'blob:', 'https:'] } },
+  // OpenStreetMap refuses tile requests that carry no Referer
+  referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+}));
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use(express.json());
 app.use(morgan('dev'));
@@ -56,6 +62,13 @@ app.use('/api/tasks', taskRoutes);
 app.use('/api/referrals', referralRoutes);
 app.use('/api/flags', flagRoutes);
 app.use('/api', resolutionRoutes);
+
+// Serve the built React app from the same origin
+const clientDist = path.join(__dirname, '../../client/dist');
+app.use(express.static(clientDist));
+app.get(/^\/(?!api\/|uploads\/).*/, (req, res, next) => {
+  res.sendFile(path.join(clientDist, 'index.html'), (err) => { if (err) next(); });
+});
 
 app.use(notFound);
 app.use(errorHandler);

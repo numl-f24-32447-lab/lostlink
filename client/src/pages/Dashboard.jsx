@@ -747,7 +747,7 @@ export default function Dashboard() {
               <Kpi
                 label="Pending information requests"
                 value={d.pending_info_requests}
-                to="/sightings"
+                to="/notifications"
                 color={COLORS.orange}
                 background={COLORS.orangeLight}
                 note="Require your attention"

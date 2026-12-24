@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import api, { errMsg } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 
-const API_ROOT = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace('/api', '');
+const API_ROOT = (import.meta.env.VITE_API_URL || '/api').replace(/\/api\/?$/, '');
 
 export default function PublicCase() {
   const { ref } = useParams();
@@ -22,7 +22,7 @@ export default function PublicCase() {
   async function onSubmit(v) {
     setDone(''); setError('');
     try {
-      await api.post(`/sightings/case/${ref}`, v);
+      await api.post(`/sightings/case/${ref}`, { ...v, seen_at: new Date(v.seen_at).toISOString() });
       setDone('Thank you. Your sighting was sent to the case team.');
       reset();
     } catch (e) { setError(errMsg(e)); }
@@ -30,10 +30,7 @@ export default function PublicCase() {
 
   async function follow() {
     try {
-      const idRes = await api.get('/cases', { params: { search: ref } });
-      const id = idRes.data.data[0]?.id;
-      if (!id) { setMsg('Following is not available for this case.'); return; }
-      await api.post(`/cases/${id}/watch`);
+      await api.post(`/cases/ref/${ref}/watch`);
       setMsg('You will be notified about credible sightings.');
     } catch (e) { setMsg(errMsg(e)); }
   }

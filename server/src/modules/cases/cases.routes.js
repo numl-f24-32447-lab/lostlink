@@ -18,6 +18,7 @@ router.patch('/:id', validate(updateCaseSchema), controller.update);
 router.delete('/:id', controller.remove);
 router.get('/:id/timeline', controller.timeline);
 router.get('/:id/duplicates', authorize(...STAFF), controller.duplicates);
+router.post('/ref/:ref/watch', controller.watchByRef);
 router.post('/:id/watch', controller.watch);
 router.delete('/:id/watch', controller.unwatch);
 router.post('/:id/photos', imageUpload.single('photo'), controller.addPhoto);
