@@ -9,7 +9,10 @@
     "dev": "npm run dev --workspace=client",
     "dev:server": "npm run dev --workspace=server",
     "build": "npm run build --workspace=client",
-    "start": "npm run start --workspace=server",
+    "start": "npm run migrate --workspace=server && npm run start --workspace=server",
     "db:migrate": "npm run migrate --workspace=server"
+  },
+  "engines": {
+    "node": ">=22.12"
   }
 }

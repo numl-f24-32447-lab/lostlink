@@ -18,8 +18,8 @@ export default function Reports() {
       const [dashboardRes, analyticsRes, turnaroundRes] =
         await Promise.all([
           api.get('/reports/dashboard'),
-          api.get('/reports/cases-analytics'),
-          api.get('/reports/sighting-turnaround'),
+          api.get('/reports/cases-analytics', { params: { format: 'json' } }),
+          api.get('/reports/sighting-turnaround', { params: { format: 'json' } }),
         ]);
 
       setDashboard(dashboardRes.data.data || {});
