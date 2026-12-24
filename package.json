@@ -11,5 +11,28 @@
     "build": "npm run build --workspace=client",
     "start": "npm run start --workspace=server",
     "db:migrate": "npm run migrate --workspace=server"
+  },
+  "dependencies": {
+    "@prisma/composer": "0.47.0",
+    "@prisma/composer-prisma-cloud": "0.47.0",
+    "@prisma/orm-postgres": "8.0.1",
+    "@prisma/orm-framework": "8.0.1",
+    "@prisma/orm-family-sql": "8.0.1",
+    "@prisma/orm-target-postgres": "8.0.1",
+    "@prisma/orm-toolchain": "8.0.1",
+    "arktype": "^2.2.3",
+    "effect": "4.2.0",
+    "pg": "^8.22.0",
+    "temporal-polyfill": "^1.0.8"
+  },
+  "devDependencies": {
+    "prisma": "8.0.1",
+    "@types/pg": "^8.20.0"
+  },
+  "overrides": {
+    "effect": "4.2.0",
+    "@effect/platform-bun": "4.2.0",
+    "@effect/platform-node": "4.2.0",
+    "@effect/platform-node-shared": "4.2.0"
   }
 }

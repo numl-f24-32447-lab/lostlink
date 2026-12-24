@@ -2,11 +2,12 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const pool = require('../../config/db');
 const ApiError = require('../../utils/ApiError');
+const { input } = require('../../config/runtime');
 
 function signToken(user) {
   return jwt.sign(
     { id: user.id, role: user.role, org_id: user.org_id },
-    process.env.JWT_SECRET,
+    input.jwtSecret.expose(),
     { expiresIn: process.env.JWT_EXPIRES_IN || '1d' }
   );
 }

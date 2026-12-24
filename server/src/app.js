@@ -10,6 +10,7 @@ const caseRoutes = require('./modules/cases/cases.routes');
 const publicRoutes = require('./modules/public/public.routes');
 const sightingRoutes = require('./modules/sightings/sightings.routes');
 const path = require('path');
+const { input } = require('./config/runtime');
 const notificationRoutes = require('./modules/notifications/notifications.routes');
 const auditRoutes = require('./modules/audit/audit.routes');
 const reportRoutes = require('./modules/reports/reports.routes');
@@ -24,7 +25,7 @@ require('dotenv').config();
 const app = express();
 
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
-app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
+app.use(cors({ origin: input.clientUrl, credentials: true }));
 app.use(express.json());
 app.use(morgan('dev'));
 

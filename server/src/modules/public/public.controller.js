@@ -1,6 +1,7 @@
 const service = require('./public.service');
 const { sendSuccess } = require('../../utils/apiResponse');
 const QRCode = require('qrcode');
+const { input } = require('../../config/runtime');
 
 async function search(req, res, next) {
   try {
@@ -19,7 +20,7 @@ async function getOne(req, res, next) {
 async function qr(req, res, next) {
   try {
     const c = await service.getPublicCase(req.params.ref); // 404 if the case is not public
-    const url = `${process.env.CLIENT_URL}/case/${c.reference_no}`;
+    const url = `${input.clientUrl}/case/${c.reference_no}`;
     const png = await QRCode.toBuffer(url, { width: 300, margin: 2 });
     res.type('png').send(png);
   } catch (err) { next(err); }
