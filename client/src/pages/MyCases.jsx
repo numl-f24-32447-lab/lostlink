@@ -27,7 +27,7 @@ export default function MyCases() {
     <div className="container">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h2>{isStaff ? 'All cases' : 'My cases'}</h2>
-        {['family_reporter', 'org_partner'].includes(user.role) && <Link to="/cases/new" className="btn" style={{ textDecoration: 'none' }}>+ New case</Link>}
+        {user.role === 'family_reporter' && <Link to="/cases/new" className="btn" style={{ textDecoration: 'none' }}>+ New case</Link>}
       </div>
       <form className="card" onSubmit={(e) => { e.preventDefault(); load(1); }}>
         <div className="grid">

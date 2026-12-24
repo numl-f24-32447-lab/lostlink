@@ -45,11 +45,6 @@ async function watch(req, res, next) {
   catch (err) { next(err); }
 }
 
-async function watchByRef(req, res, next) {
-  try { sendSuccess(res, await service.watchByRef(req.user, req.params.ref)); }
-  catch (err) { next(err); }
-}
-
 async function unwatch(req, res, next) {
   try { sendSuccess(res, await service.unwatchCase(req.user, parseInt(req.params.id))); }
   catch (err) { next(err); }
@@ -70,4 +65,4 @@ const listUpdates = wrap(async (req, res) => sendSuccess(res, await service.list
 const update = wrap(async (req, res) => sendSuccess(res, await service.updateCase(req.user, idOf(req), req.body, req.ip), 'Case updated'));
 const remove = wrap(async (req, res) => sendSuccess(res, await service.archiveCase(req.user, idOf(req), req.ip), 'Case archived'));
 
-module.exports = { create, getOne, list, changeStatus, timeline, duplicates, watch, watchByRef, unwatch, addPhoto, listPhotos, addNote, listNotes, addUpdate, listUpdates, update, remove };
+module.exports = { create, getOne, list, changeStatus, timeline, duplicates, watch, unwatch, addPhoto, listPhotos, addNote, listNotes, addUpdate, listUpdates, update, remove };

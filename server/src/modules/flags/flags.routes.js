@@ -58,10 +58,10 @@ router.patch('/:id', authorize('case_officer', 'admin'), validate(moderateSchema
     await client.query('UPDATE flags SET status = $1, moderated_by = $2 WHERE id = $3', [req.body.decision, req.user.id, id]);
     if (req.body.decision === 'upheld') {
       if (f.target_type === 'sighting') {
+        await client.query(`UPDATE sightings SET status = 'rejected', reviewed_by = $1, updated_at = NOW() WHERE id = $2`, [req.user.id, f.target_id]);
         await client.query(
           `INSERT INTO sighting_status_history (sighting_id, from_status, to_status, changed_by, remarks)
            SELECT id, status, 'rejected', $1, 'Rejected after upheld flag' FROM sightings WHERE id = $2`, [req.user.id, f.target_id]);
-        await client.query(`UPDATE sightings SET status = 'rejected', reviewed_by = $1, updated_at = NOW() WHERE id = $2`, [req.user.id, f.target_id]);
       } else if (f.target_type === 'case') {
         await client.query('UPDATE cases SET deleted_at = NOW() WHERE id = $1', [f.target_id]);
       } else if (req.user.role === 'admin') {

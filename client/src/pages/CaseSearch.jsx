@@ -29,18 +29,8 @@ export default function CaseSearch() {
     setSearched(true);
 
     try {
-      const { name, age, city, status, date_from, date_to } = filters;
       const params = Object.fromEntries(
-        Object.entries({
-          search: name,
-          age_min: age,
-          age_max: age,
-          city,
-          status,
-          from: date_from,
-          to: date_to && `${date_to}T23:59:59`,
-          limit: 50,
-        }).filter(([, value]) => value !== '')
+        Object.entries(filters).filter(([, value]) => value !== '')
       );
 
       const response = await api.get('/cases', { params });
@@ -107,12 +97,12 @@ export default function CaseSearch() {
             </div>
 
             <div className="form-group">
-              <label>City</label>
+              <label>City / Area</label>
               <input
                 name="city"
                 value={filters.city}
                 onChange={updateFilter}
-                placeholder="Enter city"
+                placeholder="Enter city or area"
               />
             </div>
 
@@ -124,12 +114,12 @@ export default function CaseSearch() {
                 onChange={updateFilter}
               >
                 <option value="">All statuses</option>
-                <option value="draft">Draft</option>
-                <option value="verified">Verified</option>
-                <option value="active">Active</option>
-                <option value="located">Located</option>
-                <option value="reunification_pending">Reunification Pending</option>
-                <option value="closed">Closed</option>
+                <option value="Draft">Draft</option>
+                <option value="Verified">Verified</option>
+                <option value="Active">Active</option>
+                <option value="Located">Located</option>
+                <option value="Reunification Pending">Reunification Pending</option>
+                <option value="Closed">Closed</option>
               </select>
             </div>
 

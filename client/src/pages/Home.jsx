@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import api, { errMsg } from '../api/client';
 import Pagination from '../components/Pagination';
 
-const API_ROOT = (import.meta.env.VITE_API_URL || '/api')
+const API_ROOT = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api')
   .replace(/\/api\/?$/, '');
 
 export default function Home() {
