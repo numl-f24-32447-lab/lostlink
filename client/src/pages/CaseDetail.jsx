@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import api, { errMsg } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 
-const API_ROOT = (import.meta.env.VITE_API_URL || '/api').replace(/\/api\/?$/, '');
+const API_ROOT = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace('/api', '');
 
 export default function CaseDetail() {
   const { id } = useParams();
@@ -48,7 +48,7 @@ export default function CaseDetail() {
     <div className="container">
       <div className="card">
         <h2>{c.full_name} <span className="status">{c.status}</span></h2>
-        <p><b>{c.reference_no}</b> · case ID {c.id} · age {c.age ?? 'unknown'} · {c.gender || ''} · privacy: {c.privacy_level}</p>
+        <p><b>{c.reference_no}</b> · age {c.age ?? 'unknown'} · {c.gender || ''} · privacy: {c.privacy_level}</p>
         <p>Last seen {new Date(c.last_seen_at).toLocaleString()} in {c.last_seen_area ? c.last_seen_area + ', ' : ''}{c.last_seen_city}</p>
         <p>{c.description}</p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -110,10 +110,7 @@ export default function CaseDetail() {
         <a className="btn" style={{ textDecoration: 'none', display: 'inline-block' }} href="#" onClick={async (e) => {
           e.preventDefault();
           const r = await api.get(`/reports/case-summary/${id}`, { responseType: 'blob' });
-          const link = document.createElement('a');
-          link.href = URL.createObjectURL(r.data);
-          link.download = `${c.reference_no}-summary.pdf`;
-          link.click();
+          window.open(URL.createObjectURL(r.data));
         }}>Download case summary (PDF)</a>
       </>)}
     </div>

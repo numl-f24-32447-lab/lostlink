@@ -1,11 +1,9 @@
 const { Pool } = require('pg');
 require('dotenv').config();
 
-// On hosting we use DATABASE_URL. Locally we keep using the DB_* values from .env.
-// Railway's private network needs no TLS; other hosted databases usually do.
+// On hosting (Render) we use DATABASE_URL. Locally we keep using the DB_* values from .env.
 const config = process.env.DATABASE_URL
-  ? { connectionString: process.env.DATABASE_URL, ssl: process.env.DATABASE_SSL === 'false' || process.env.DATABASE_URL.includes('.railway.internal')
-        ? false : { rejectUnauthorized: false } }
+  ? { connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } }
   : {
       host: process.env.DB_HOST,
       port: process.env.DB_PORT,
