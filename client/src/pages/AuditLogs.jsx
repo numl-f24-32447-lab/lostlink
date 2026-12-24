@@ -87,7 +87,7 @@ export default function AuditLogs() {
                       <th>User</th>
                       <th>Case / Record</th>
                       <th>Access Type</th>
-                      <th>IP Address</th>
+                      <th>Data</th>
                       <th>Date</th>
                     </>
                   )}
@@ -106,11 +106,11 @@ export default function AuditLogs() {
                       </>
                     ) : (
                       <>
-                        <td>{log.case_id || log.record_id || '-'}</td>
+                        <td>{log.reference_no || log.case_id || '-'}</td>
                         <td>{log.access_type || log.action || '-'}</td>
                       </>
                     )}
-                    <td>{log.ip_address || '-'}</td>
+                    {activeTab === 'activity' ? <td>{log.ip || '-'}</td> : <td>{log.field_group || '-'}</td>}
                     <td>
                       {log.created_at
                         ? new Date(log.created_at).toLocaleString()

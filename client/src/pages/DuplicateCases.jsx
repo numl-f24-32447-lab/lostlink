@@ -60,7 +60,9 @@ export default function DuplicateCases() {
   }
 
   function getSimilarity(item) {
-    const value = item.similarity_score ??
+    const raw = item.name_similarity;
+    const value = (raw === undefined || raw === null ? null : Number(raw)) ??
+      item.similarity_score ??
       item.match_score ??
       item.similarity;
 

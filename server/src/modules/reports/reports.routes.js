@@ -52,7 +52,7 @@ router.get('/dashboard', authenticate, wrap(async (req, res) => {
       `SELECT COUNT(*)::int AS n FROM cases
        WHERE status = 'pending_verification' AND created_at < NOW() - INTERVAL '2 days' AND deleted_at IS NULL`);
     const aging = await pool.query(
-      `SELECT reference_no, status, EXTRACT(DAY FROM NOW() - created_at)::int AS days_open
+      `SELECT id, reference_no, status, EXTRACT(DAY FROM NOW() - created_at)::int AS days_open
        FROM cases WHERE status IN ('active','verified') AND deleted_at IS NULL
        ORDER BY created_at LIMIT 5`);
     data = { cases_by_status: cases.rows, pending_verification: pendingCases.rows[0].n,
@@ -124,6 +124,7 @@ router.get('/sighting-turnaround', authenticate, authorize(...STAFF), wrap(async
      FROM sightings s JOIN cases c ON c.id = s.case_id
      LEFT JOIN sighting_status_history h ON h.sighting_id = s.id
      WHERE s.deleted_at IS NULL GROUP BY s.id, c.reference_no ORDER BY s.id`)).rows;
+  if (req.query.format === 'json') return sendSuccess(res, rows);
   sendCsv(res, 'sighting-turnaround.csv', rows);
 }));
 
@@ -136,6 +137,7 @@ router.get('/cases-analytics', authenticate, authorize(...STAFF), wrap(async (re
             COUNT(*)::int AS cases
      FROM cases WHERE deleted_at IS NULL
      GROUP BY 1,2,3,4 ORDER BY month DESC, city`)).rows;
+  if (req.query.format === 'json') return sendSuccess(res, rows);
   sendCsv(res, 'cases-analytics.csv', rows);
 }));
 

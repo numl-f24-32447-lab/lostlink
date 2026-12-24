@@ -1,6 +1,20 @@
 const fs = require('fs');
 const path = require('path');
+const bcrypt = require('bcryptjs');
 const pool = require('./db');
+require('dotenv').config();
+
+// Creates the first admin from ADMIN_EMAIL / ADMIN_PASSWORD; an existing account is left alone
+async function createAdmin() {
+  const { ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
+  if (!ADMIN_EMAIL || !ADMIN_PASSWORD) return;
+  const hash = await bcrypt.hash(ADMIN_PASSWORD, 10);
+  await pool.query(
+    `INSERT INTO users (name, email, password_hash, role_id, verification_status)
+     SELECT 'System Admin', $1, $2, id, 'verified' FROM roles WHERE name = 'admin'
+     ON CONFLICT (email) DO NOTHING`,
+    [ADMIN_EMAIL.toLowerCase(), hash]);
+}
 
 async function migrate() {
   const dir = path.join(__dirname, '../../../db/migrations');
@@ -32,6 +46,7 @@ async function migrate() {
       client.release();
     }
   }
+  await createAdmin();
   console.log('Migrations complete.');
   await pool.end();
 }

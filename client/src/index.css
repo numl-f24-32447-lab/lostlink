@@ -1383,3 +1383,16 @@ th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e5e7eb; 
     font-size: 7px;
   }
 }
+
+/* Admin and officer tool pages */
+.page-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.form-group { margin-bottom: 12px; }
+.form-group label { display: block; margin-bottom: 4px; }
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit; background: #fff;
+}
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.alert { padding: 10px 14px; border-radius: 6px; margin-bottom: 12px; }
+.alert.error { background: #fef2f2; color: #b91c1c; }
+.alert.success { background: #f0fdf4; color: #15803d; }
+.table-wrap { overflow-x: auto; margin-bottom: 12px; }

@@ -17,7 +17,7 @@ export default function NewCase() {
       full_name: v.full_name, gender: v.gender || null,
       age: v.age ? Number(v.age) : null, height_cm: v.height_cm ? Number(v.height_cm) : null,
       hair_color: v.hair_color, eye_color: v.eye_color, marks: v.marks, clothing: v.clothing,
-      last_seen_at: v.last_seen_at, last_seen_city: v.last_seen_city, last_seen_area: v.last_seen_area,
+      last_seen_at: new Date(v.last_seen_at).toISOString(), last_seen_city: v.last_seen_city, last_seen_area: v.last_seen_area,
       lat: v.lat ? Number(v.lat) : null, lng: v.lng ? Number(v.lng) : null,
       description: v.description, privacy_level: v.privacy_level,
       contacts: v.contact_name ? [{
@@ -36,7 +36,7 @@ export default function NewCase() {
     } catch (e) { setError(errMsg(e)); }
   }
 
-  const Field = ({ name, label, type = 'text', rules, ...p }) => (
+  const field = ({ name, label, type = 'text', rules, ...p }) => (
     <div>
       <label>{label}</label>
       <input className="input" type={type} {...register(name, rules)} {...p} />
@@ -51,8 +51,8 @@ export default function NewCase() {
         {error && <p className="error">{error}</p>}
         <h3>Identity</h3>
         <div className="grid">
-          <Field name="full_name" label="Full name *" rules={{ required: 'Name is required', minLength: { value: 2, message: 'Too short' } }} />
-          <Field name="age" label="Age" type="number" rules={{ min: { value: 0, message: 'Invalid age' }, max: { value: 120, message: 'Invalid age' } }} />
+          {field({ name: 'full_name', label: 'Full name *', rules: { required: 'Name is required', minLength: { value: 2, message: 'Too short' } } })}
+          {field({ name: 'age', label: 'Age', type: 'number', rules: { min: { value: 0, message: 'Invalid age' }, max: { value: 120, message: 'Invalid age' } } })}
           <div>
             <label>Gender</label>
             <select className="input" {...register('gender')}>
@@ -60,20 +60,20 @@ export default function NewCase() {
               <option value="female">Female</option><option value="other">Other</option>
             </select>
           </div>
-          <Field name="height_cm" label="Height (cm)" type="number" />
-          <Field name="hair_color" label="Hair colour" />
-          <Field name="eye_color" label="Eye colour" />
+          {field({ name: 'height_cm', label: 'Height (cm)', type: 'number' })}
+          {field({ name: 'hair_color', label: 'Hair colour' })}
+          {field({ name: 'eye_color', label: 'Eye colour' })}
         </div>
         <label>Distinguishing marks</label><textarea className="input" rows="2" {...register('marks')} />
         <label>Clothing when last seen</label><textarea className="input" rows="2" {...register('clothing')} />
 
         <h3>Last seen</h3>
         <div className="grid">
-          <Field name="last_seen_at" label="Date and time *" type="datetime-local" rules={{ required: 'Required' }} />
-          <Field name="last_seen_city" label="City *" rules={{ required: 'City is required' }} />
-          <Field name="last_seen_area" label="Area" />
-          <Field name="lat" label="Latitude (optional)" type="number" step="any" />
-          <Field name="lng" label="Longitude (optional)" type="number" step="any" />
+          {field({ name: 'last_seen_at', label: 'Date and time *', type: 'datetime-local', rules: { required: 'Required' } })}
+          {field({ name: 'last_seen_city', label: 'City *', rules: { required: 'City is required' } })}
+          {field({ name: 'last_seen_area', label: 'Area' })}
+          {field({ name: 'lat', label: 'Latitude (optional)', type: 'number', step: 'any' })}
+          {field({ name: 'lng', label: 'Longitude (optional)', type: 'number', step: 'any' })}
         </div>
         <label>Description</label><textarea className="input" rows="3" {...register('description')} />
 
@@ -86,9 +86,9 @@ export default function NewCase() {
 
         <h3>Family contact and consent</h3>
         <div className="grid">
-          <Field name="contact_name" label="Contact name" />
-          <Field name="contact_relationship" label="Relationship" />
-          <Field name="contact_phone" label="Phone" />
+          {field({ name: 'contact_name', label: 'Contact name' })}
+          {field({ name: 'contact_relationship', label: 'Relationship' })}
+          {field({ name: 'contact_phone', label: 'Phone' })}
         </div>
         <label><input type="checkbox" {...register('is_guardian')} /> This person is the legal guardian</label>
         <label><input type="checkbox" {...register('consent_given')} /> Consent given to share this case with authorized staff</label>
