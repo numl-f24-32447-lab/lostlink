@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import api from '../api/client';
 import Pagination from '../components/Pagination';
 
@@ -26,7 +25,6 @@ export default function Notifications() {
           <b>{n.title}</b>
           <div>{n.message}</div>
           <small>{new Date(n.created_at).toLocaleString()}</small>
-          {n.link && <div><Link to={n.link.startsWith('/admin') ? '/admin' : n.link}>Open</Link></div>}
           {!n.is_read && <div><button className="btn small" style={{ marginLeft: 0 }} onClick={() => markOne(n.id)}>Mark read</button></div>}
         </div>
       ))}

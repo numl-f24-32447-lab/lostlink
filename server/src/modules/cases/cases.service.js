@@ -6,9 +6,6 @@ const { serializeCase } = require('../../utils/serializeCase');
 const { notify } = require('../../utils/notify');
 const { findTransition, STAFF } = require('./cases.workflow');
 
-// The organization currently holding a case has the same access as its reporter
-const holdsCase = (user, c) => user.role === 'org_partner' && Boolean(user.org_id) && c.org_id === user.org_id;
-
 async function createCase(user, data, ip) {
   const client = await pool.connect();
   try {
@@ -17,13 +14,12 @@ async function createCase(user, data, ip) {
     const result = await client.query(
       `INSERT INTO cases (reporter_id, full_name, gender, age, height_cm, hair_color, eye_color,
          marks, clothing, last_seen_at, last_seen_city, last_seen_area, lat, lng,
-         description, privacy_level, status, org_id)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,'draft',$17)
+         description, privacy_level, status)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,'draft')
        RETURNING *`,
       [user.id, data.full_name, data.gender, data.age, data.height_cm, data.hair_color,
        data.eye_color, data.marks, data.clothing, data.last_seen_at, data.last_seen_city,
-       data.last_seen_area, data.lat, data.lng, data.description, data.privacy_level,
-       user.role === 'org_partner' ? user.org_id : null]
+       data.last_seen_area, data.lat, data.lng, data.description, data.privacy_level]
     );
     const created = result.rows[0];
 
@@ -68,10 +64,10 @@ async function getCase(user, id) {
   if (!c) throw new ApiError(404, 'Case not found');
 
   const isStaff = ['case_officer', 'admin'].includes(user.role);
-  if (!isStaff && c.reporter_id !== user.id && !holdsCase(user, c)) {
+  if (!isStaff && c.reporter_id !== user.id) {
     throw new ApiError(403, 'You do not have access to this case');
   }
-  return holdsCase(user, c) ? c : serializeCase(c, user);
+  return serializeCase(c, user);
 }
 
 async function changeStatus(user, id, toStatus, remarks, ip) {
@@ -147,12 +143,7 @@ async function listCases(user, q) {
 
   if (!STAFF.includes(user.role)) {
     params.push(user.id);
-    if (user.role === 'org_partner' && user.org_id) {
-      params.push(user.org_id);
-      where.push(`(reporter_id = $${params.length - 1} OR org_id = $${params.length})`);
-    } else {
-      where.push(`reporter_id = $${params.length}`);
-    }
+    where.push(`reporter_id = $${params.length}`);
   }
   if (q.status) {
     params.push(q.status);
@@ -185,7 +176,7 @@ async function listCases(user, q) {
      LIMIT ${limit} OFFSET ${(page - 1) * limit}`, params);
 
   return {
-    rows: rows.rows.map((r) => (holdsCase(user, r) ? r : serializeCase(r, user))),
+    rows: rows.rows.map((r) => serializeCase(r, user)),
     meta: { page, limit, total: total.rows[0].count },
   };
 }
@@ -224,23 +215,16 @@ async function watchCase(user, id) {
   return { case_id: id, watching: true };
 }
 
-async function watchByRef(user, ref) {
-  const c = await pool.query(
-    `SELECT id FROM cases WHERE reference_no = $1 AND privacy_level IN ('public','limited')`, [ref]);
-  if (!c.rows.length) throw new ApiError(404, 'Case not found');
-  return watchCase(user, c.rows[0].id);
-}
-
 async function unwatchCase(user, id) {
   await pool.query('DELETE FROM case_watchers WHERE user_id = $1 AND case_id = $2', [user.id, id]);
   return { case_id: id, watching: false };
 }
 
 async function assertAccess(user, id) {
-  const r = await pool.query('SELECT id, reporter_id, org_id, status FROM cases WHERE id = $1 AND deleted_at IS NULL', [id]);
+  const r = await pool.query('SELECT id, reporter_id, status FROM cases WHERE id = $1 AND deleted_at IS NULL', [id]);
   const c = r.rows[0];
   if (!c) throw new ApiError(404, 'Case not found');
-  if (!STAFF.includes(user.role) && c.reporter_id !== user.id && !holdsCase(user, c)) {
+  if (!STAFF.includes(user.role) && c.reporter_id !== user.id) {
     throw new ApiError(403, 'You do not have access to this case');
   }
   return c;
@@ -377,4 +361,4 @@ async function archiveCase(user, id, ip) {
   }
 }
 
-module.exports = { createCase, getCase, changeStatus, listCases, getTimeline, findDuplicates, watchCase, watchByRef, unwatchCase, addPhoto, listPhotos, addNote, listNotes, addUpdate, listUpdates, updateCase, archiveCase };
+module.exports = { createCase, getCase, changeStatus, listCases, getTimeline, findDuplicates, watchCase, unwatchCase, addPhoto, listPhotos, addNote, listNotes, addUpdate, listUpdates, updateCase, archiveCase };

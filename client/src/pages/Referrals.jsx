@@ -16,23 +16,18 @@ export default function Referrals() {
     message: '',
   });
 
-  const [myOrgId, setMyOrgId] = useState(null);
-
   async function loadData() {
     setLoading(true);
     setError('');
 
     try {
-      const [referralRes, orgRes, mineRes] = await Promise.all([
+      const [referralRes, orgRes] = await Promise.all([
         api.get('/referrals'),
         api.get('/organizations'),
-        api.get('/organizations/mine'),
       ]);
-      const mine = mineRes.data.data?.id ?? null;
-      setMyOrgId(mine);
 
       setReferrals(referralRes.data.data || []);
-      setOrganizations((orgRes.data.data || []).filter((o) => o.id !== mine));
+      setOrganizations(orgRes.data.data || []);
     } catch (e) {
       setError(errMsg(e));
     } finally {
@@ -54,7 +49,7 @@ export default function Referrals() {
       await api.post('/referrals', {
         case_id: Number(form.case_id),
         to_org_id: Number(form.to_org_id),
-        reason: form.message,
+        message: form.message,
       });
 
       setMessage('Referral sent successfully.');
@@ -72,7 +67,7 @@ export default function Referrals() {
     setMessage('');
 
     try {
-      await api.patch(`/referrals/${id}`, { decision: status });
+      await api.patch(`/referrals/${id}/response`, { status });
       setMessage(`Referral ${status.toLowerCase()} successfully.`);
       await loadData();
     } catch (e) {
@@ -83,7 +78,7 @@ export default function Referrals() {
   const statusClass = (status) => {
     const value = String(status || '').toLowerCase();
     if (value === 'accepted') return 'badge success';
-    if (value === 'declined') return 'badge danger';
+    if (value === 'rejected') return 'badge danger';
     return 'badge warning';
   };
 
@@ -175,17 +170,17 @@ export default function Referrals() {
                 {referrals.map((ref) => (
                   <tr key={ref.id}>
                     <td>{ref.id}</td>
-                    <td>{ref.reference_no}</td>
+                    <td>{ref.case_id}</td>
                     <td>{ref.from_org || ref.from_org_name || '-'}</td>
                     <td>{ref.to_org || ref.to_org_name || '-'}</td>
-                    <td>{ref.reason || '-'}</td>
+                    <td>{ref.message || '-'}</td>
                     <td>
                       <span className={statusClass(ref.status)}>
                         {ref.status || 'Pending'}
                       </span>
                     </td>
                     <td>
-                      {ref.status === 'pending' && ref.to_org_id === myOrgId && (
+                      {String(ref.status).toLowerCase() === 'pending' && (
                         <div className="actions">
                           <button
                             className="btn small"
@@ -195,9 +190,9 @@ export default function Referrals() {
                           </button>
                           <button
                             className="btn small danger"
-                            onClick={() => respond(ref.id, 'declined')}
+                            onClick={() => respond(ref.id, 'rejected')}
                           >
-                            Decline
+                            Reject
                           </button>
                         </div>
                       )}
